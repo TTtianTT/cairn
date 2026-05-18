@@ -1,0 +1,41 @@
+model:
+  name: "Qwen/Qwen2.5-7B-Instruct"
+  budget: 4096
+  disable_rope_scaling: true
+
+rollout:
+  k: 8                         # parallel rollouts per task
+  temperature: 1.0
+  top_p: 0.95
+  max_steps: 50
+  gpu_memory_utilization: 0.55  # lower than SFT to share GPU with training
+  tensor_parallel_size: 1
+
+reward_shaping:
+  skill_reuse_bonus: 0.05
+  memory_excess_penalty: 0.001  # per token above 512, per step (mean)
+  parse_failure_penalty: 0.01   # per parse failure in episode
+
+training:
+  total_steps: 1000
+  batch_tasks: 16               # tasks sampled per training step
+  lr: 5.0e-6                    # 1 OOM below SFT
+  grad_clip: 1.0
+  kl_beta_start: 0.02
+  kl_beta_end: 0.005            # linear decay over total_steps
+  seed: 42
+  report_to: none               # set to "wandb" to enable
+
+sync:
+  ref_sync_steps: 200           # π_ref ← π every N steps
+  rollout_sync_steps: 50        # vllm reload every N steps (expensive)
+  eval_steps: 50                # dev evaluation every N steps
+  n_eval_tasks: 10
+
+curriculum:
+  filter_zero_variance: true    # skip tasks where all K rewards are identical
+
+acceptance:
+  min_success_improvement_pp: 10   # +10 pp over Phase 2 SFT
+  max_kl: 5.0                      # KL(π || π_ref) < 5 nats
+  max_skill_lib_size: 200

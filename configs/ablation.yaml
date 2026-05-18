@@ -1,0 +1,92 @@
+# Phase 5: ablation matrix configuration
+
+# Shared model settings
+model:
+  name: "Qwen/Qwen2.5-7B-Instruct"
+
+# Task sets
+task_sets:
+  alfworld:
+    split: "test"
+    n_tasks: 50
+  swebench:
+    split: "test"
+    n_tasks: 50
+
+# Evaluation protocol
+eval:
+  seeds: [1, 2, 3]
+  max_steps: 50
+
+# Variant definitions (use_memory, use_skills, wide_ctx, budget)
+variants:
+  A0:
+    description: "No memory, no skills, no RL (baseline)"
+    use_memory: false
+    use_skills: false
+    wide_ctx: false
+    budget: 4096
+
+  A1:
+    description: "Memory only (no skills, no RL)"
+    use_memory: true
+    use_skills: false
+    wide_ctx: false
+    budget: 4096
+
+  A2:
+    description: "Skills only (no memory, no RL)"
+    use_memory: false
+    use_skills: true
+    wide_ctx: false
+    budget: 4096
+
+  A3:
+    description: "Memory + skills (no RL)"
+    use_memory: true
+    use_skills: true
+    wide_ctx: false
+    budget: 4096
+
+  A4:
+    description: "Full CAIRN (memory + skills + RL)"
+    use_memory: true
+    use_skills: true
+    wide_ctx: false
+    budget: 4096
+
+  W:
+    description: "Wide context (32K, no memory, no skills, no RL)"
+    use_memory: false
+    use_skills: false
+    wide_ctx: true
+    budget: 32768
+
+  W+:
+    description: "Wide context + method (32K, memory + skills + RL)"
+    use_memory: true
+    use_skills: true
+    wide_ctx: true
+    budget: 32768
+
+# Target acceptance thresholds
+acceptance:
+  # Primary: CAIRN-4K should succeed at ≥ naive truncation
+  cairn_vs_naive_success_delta: 0.0
+  # Token efficiency: CAIRN-4K ≥ 30% better success/1M tokens than Wide
+  cairn_token_efficiency_gain: 0.30
+  # Wide context ceiling
+  wide_success_rate_min: 0.30
+
+# Window scaling
+window_scaling:
+  budgets: [2048, 4096, 8192]
+  rewrite_trigger_ratio: 0.83   # rewrite_trigger = budget * ratio
+  n_tasks: 30
+  seeds: [1, 2, 3]
+
+# Transfer experiment
+transfer:
+  alfworld_skills_root: "data/_skills_alfworld"
+  n_swebench_tasks: 50
+  seeds: [1, 2, 3]

@@ -1,0 +1,29 @@
+model:
+  name: "Qwen/Qwen2.5-7B-Instruct"
+  max_len: 4096
+  backend: "transformers"  # or "vllm"
+  gpu_memory_utilization: 0.90
+  tensor_parallel_size: 1
+
+env:
+  name: "alfworld"
+  max_steps: 50
+
+agent:
+  budget: 4096
+  rewrite_trigger: 3400
+  memory_budget: 512
+  top_k_skills: 10
+  max_steps: 50
+  skill_budget: 256     # tokens for skill description in prompt
+
+wandb:
+  project: "cairn"
+  entity: null          # set to your wandb username/org
+
+training:
+  sft_epochs: 3
+  rloo_iterations: 500
+  rollout_k: 8
+  lr: 1.0e-5
+  batch_size: 16

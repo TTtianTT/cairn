@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+.env
+*.log
+
+# Project artifacts
+data_cache/
+runs/
+*.jsonl
+*.pt
+*.safetensors
+
+# Wandb
+wandb/
+
+# Claude Code (contains local permissions and may contain secrets)
+.claude/
+
+# IDE
+.idea/
+.vscode/
+*.swp
